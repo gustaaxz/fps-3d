@@ -1,43 +1,66 @@
-# 🎮 FPS 3D
+# NEON BREACH
 
-> Um jogo de tiro em primeira pessoa em 3D, em desenvolvimento.
+FPS multiplayer em 3D que roda direto no navegador. Entre na arena, escolha seu codinome e dispute uma partida de deathmatch.
 
-Bem-vindo ao repositório do **FPS 3D**. Este projeto reúne os arquivos do jogo e sua evolução.
+> **Pessoas e agentes de IA: comecem por [`docs/`](docs/).** O [índice da documentação](docs/README.md) apresenta o projeto e aponta para os guias de [arquitetura](docs/ARCHITECTURE.md) e [protocolo WebSocket](docs/PROTOCOL.md).
 
-## 🚀 Instalação
+## O jogo
 
-### Pré-requisitos
+- Arena 3D multiplayer para 2 a 8 operadores.
+- Combate com fuzil automático e escopeta.
+- Servidor Node.js autoritativo para dano, munição, eliminações e partidas.
+- Cliente Three.js com movimentação em primeira pessoa, colisão, HUD e efeitos sonoros.
+- Sem etapa de build: os módulos JavaScript são servidos diretamente.
 
-- [Node.js](https://nodejs.org/) com npm
-- Git
+## Comece a jogar
 
-### Baixe o projeto
+### Requisitos
+
+- [Node.js](https://nodejs.org/) com npm.
+
+### Instalação e execução
 
 ```bash
 git clone https://github.com/gustaaxz/fps-3d.git
 cd fps-3d
-```
-
-### Instale as dependências
-
-```bash
 npm install
+npm start
 ```
 
-O npm baixa as dependências declaradas no projeto e cria localmente a pasta `node_modules`. **Essa pasta não deve ser enviada ao GitHub.**
+Abra no navegador o endereço exibido no terminal — normalmente `http://localhost:3000`. Se essa porta estiver ocupada, o servidor tenta a próxima disponível.
 
-## ▶️ Como executar
+O comando `npm install` baixa as dependências do projeto. A pasta `node_modules` é criada localmente e fica fora do repositório, conforme o `.gitignore`.
 
-Consulte os scripts disponíveis em `package.json` para iniciar o jogo. Por exemplo, se houver um script chamado `dev`:
+## Controles
 
-```bash
-npm run dev
+| Ação | Controle |
+| --- | --- |
+| Mover | `W` `A` `S` `D` |
+| Pular | `Espaço` |
+| Correr | `Shift` |
+| Agachar | `Ctrl` |
+| Mirar | Mouse |
+| Atirar | Clique esquerdo |
+| Recarregar | `R` |
+| Trocar arma | `1`, `2` ou `Q` |
+| Ver placar | `Tab` |
+| Pausar | `Esc` |
+
+## Estrutura do projeto
+
+```text
+client/   jogo no navegador, renderização, controles e interface
+server/   servidor HTTP e lógica autoritativa das partidas
+shared/   regras, arena e cálculos compartilhados entre cliente e servidor
+docs/     documentação para pessoas e agentes de IA
 ```
 
-## 🕹️ Sobre o jogo
+## Documentação
 
-O objetivo deste projeto é criar uma experiência FPS em 3D. Detalhes sobre tecnologias, controles, mecânicas e funcionalidades serão acrescentados conforme forem definidos no código.
+- [Índice e início rápido](docs/README.md)
+- [Arquitetura do jogo](docs/ARCHITECTURE.md)
+- [Protocolo de rede](docs/PROTOCOL.md)
 
-## 📄 Licença
+## Para contribuir
 
-Licença ainda não especificada.
+Antes de alterar uma mecânica ou mensagem de rede, consulte os guias em [`docs/`](docs/). Atualize a documentação correspondente junto com mudanças de comportamento.
