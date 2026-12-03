@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>NEON BREACH — FPS Multiplayer</title>
+    <meta name="description" content="NEON BREACH — arena deathmatch FPS 3D multiplayer direto no navegador." />
+    <link rel="stylesheet" href="/client/styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/vendor/three.module.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+
+    <!-- ============================ LOADING ============================ -->
+    <div id="boot" class="overlay boot">
+      <div class="boot-mark">
+        <span class="boot-dot"></span>
+        <span class="boot-dot"></span>
+        <span class="boot-dot"></span>
+      </div>
+      <p class="boot-text">INICIALIZANDO ARENA</p>
+    </div>
+
+    <!-- ============================== MENU ============================= -->
+    <div id="menu" class="overlay menu hidden">
+      <div class="menu-grid">
+        <div class="menu-panel">
+          <p class="eyebrow">ARENA DEATHMATCH · 3D · MULTIPLAYER</p>
+          <h1 class="logo">
+            <span class="logo-neon">NEON</span><span class="logo-breach">BREACH</span>
+          </h1>
+          <p class="tagline">
+            Combate livre para 2&ndash;8 operadores. Primeiro a
+            <strong id="menu-score-limit">25</strong> abates vence. Sem respawn infinito:
+            cada segundo parado é uma mira nas suas costas.
+          </p>
+
+          <form id="join-form" class="join-form" autocomplete="off">
+            <label class="field">
+              <span class="field-label">CODINOME</span>
+              <input
+                id="name-input"
+                class="field-input"
+                name="callsign"
+                type="text"
+                maxlength="14"
+                placeholder="OPERADOR"
+                value=""
+                spellcheck="false"
+              />
+            </label>
+            <button id="play-button" class="btn btn-primary" type="submit">
+              <span>ENTRAR NA ARENA</span>
+            </button>
+            <p id="menu-status" class="menu-status" role="status"></p>
+          </form>
+
+          <ul class="controls">
+            <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>mover</span></li>
+            <li><kbd>ESPAÇO</kbd><span>pular</span></li>
+            <li><kbd>SHIFT</kbd><span>correr</span></li>
+            <li><kbd>CTRL</kbd><span>agachar</span></li>
+            <li><kbd>MOUSE</kbd><span>mirar</span></li>
+            <li><kbd>CLIQUE</kbd><span>atirar</span></li>
+            <li><kbd>R</kbd><span>recarregar</span></li>
+            <li><kbd>1</kbd><kbd>2</kbd><kbd>Q</kbd><span>trocar arma</span></li>
+            <li><kbd>TAB</kbd><span>placar</span></li>
+            <li><kbd>ESC</kbd><span>pausar</span></li>
+          </ul>
+        </div>
+
+        <aside class="menu-side">
+          <div class="card">
+            <h2 class="card-title">ARSENAL</h2>
+            <div class="weapon-card" data-weapon="rifle">
+              <span class="weapon-tier">PRIMÁRIA</span>
+              <h3>VK-9 VECTOR</h3>
+              <p>Fuzil automático, cadência alta, dano decrescente à distância.</p>
+              <div class="weapon-stats">
+                <span>DANO <b>23</b></span>
+                <span>CADÊNCIA <b>576 RPM</b></span>
+                <span>PENTE <b>30</b></span>
+              </div>
+            </div>
+            <div class="weapon-card" data-weapon="shotgun">
+              <span class="weapon-tier">SECUNDÁRIA</span>
+              <h3>BREACHER-12</h3>
+              <p>Escopeta de 9 bagos. Letal em corredores, inútil a longa distância.</p>
+              <div class="weapon-stats">
+                <span>DANO <b>13 x9</b></span>
+                <span>CADÊNCIA <b>77 RPM</b></span>
+                <span>PENTE <b>6</b></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card card-ghost">
+            <h2 class="card-title">CONEXÃO</h2>
+            <p class="conn-line">
+              <span id="conn-dot" class="conn-dot"></span>
+              <span id="conn-label">procurando servidor…</span>
+            </p>
+            <p class="conn-line small">Jogadores online: <b id="menu-player-count">0</b></p>
+            <p class="conn-hint">
+              Para jogar em LAN, abra este endereço nas outras máquinas. O servidor é
+              autoritativo nos danos: nada de trapaça fácil.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- =============================== HUD ============================= -->
+    <div id="hud" class="hud hidden" aria-hidden="true">
+      <div class="vignette" id="vignette"></div>
+
+      <div class="hud-top">
+        <div class="match-clock">
+          <span class="clock-label">TEMPO</span>
+          <span class="clock-value" id="match-timer">05:00</span>
+        </div>
+        <div class="score-strip" id="score-strip"></div>
+      </div>
+
+      <ul class="killfeed" id="killfeed"></ul>
+
+      <div class="crosshair" id="crosshair">
+        <span class="ch ch-t"></span>
+        <span class="ch ch-b"></span>
+        <span class="ch ch-l"></span>
+        <span class="ch ch-r"></span>
+        <span class="ch-center"></span>
+        <span class="hitmarker" id="hitmarker"></span>
+      </div>
+
+      <div class="hud-bottom">
+        <div class="vitals">
+          <div class="health-block">
+            <span class="vital-label">VIDA</span>
+            <span class="vital-value" id="health-value">100</span>
+            <div class="health-bar"><span id="health-fill"></span></div>
+          </div>
+        </div>
+
+        <div class="weapon-block">
+          <span class="weapon-name" id="weapon-name">VK-9 VECTOR</span>
+          <div class="ammo">
+            <span class="ammo-mag" id="ammo-mag">30</span>
+            <span class="ammo-sep">/</span>
+            <span class="ammo-reserve" id="ammo-reserve">120</span>
+          </div>
+          <div class="reload-bar"><span id="reload-fill"></span></div>
+          <span class="weapon-slots" id="weapon-slots"></span>
+        </div>
+      </div>
+
+      <div class="damage-indicators" id="damage-indicators"></div>
+      <div class="damage-flash" id="damage-flash"></div>
+
+      <div class="respawn" id="respawn-overlay">
+        <p class="respawn-title">VOCÊ CAIU</p>
+        <p class="respawn-sub">eliminado por <b id="killer-name">—</b></p>
+        <p class="respawn-count">retornando em <b id="respawn-counter">3</b></p>
+      </div>
+
+      <div class="scoreboard hidden" id="scoreboard">
+        <div class="scoreboard-inner">
+          <header class="scoreboard-head">
+            <h2>NEON BREACH</h2>
+            <span id="scoreboard-meta">DEATHMATCH</span>
+          </header>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>OPERADOR</th>
+                <th>ABATES</th>
+                <th>MORTES</th>
+                <th>K/D</th>
+              </tr>
+            </thead>
+            <tbody id="scoreboard-body"></tbody>
+          </table>
+          <footer class="scoreboard-foot">
+            <span id="scoreboard-players">0 operadores</span>
+            <span>PING <b id="ping-value">—</b> ms</span>
+          </footer>
+        </div>
+      </div>
+
+      <div class="match-over hidden" id="match-over">
+        <p class="eyebrow">FIM DA PARTIDA</p>
+        <h2 id="match-over-title">VITÓRIA</h2>
+        <p class="match-over-sub" id="match-over-sub"></p>
+        <p class="match-over-timer">Nova partida em <b id="restart-counter">10</b>s</p>
+      </div>
+
+      <div class="hint-line" id="hint-line">Pressione TAB para o placar · ESC para liberar o mouse</div>
+    </div>
+
+    <!-- ============================= PAUSE ============================= -->
+    <div id="pause" class="overlay pause hidden">
+      <div class="pause-card">
+        <p class="eyebrow">JOGO PAUSADO</p>
+        <h2 class="pause-title">CLIQUE PARA VOLTAR</h2>
+        <p class="pause-sub">
+          O servidor continua rodando. Volte rápido — alguém já está mirando em você.
+        </p>
+        <button id="resume-button" class="btn btn-primary" type="button">RETOMAR</button>
+        <dl class="pause-stats">
+          <div><dt>Sensibilidade</dt><dd id="sens-value">1.0</dd></div>
+          <div><dt>Volume</dt><dd id="vol-value">70%</dd></div>
+        </dl>
+        <div class="pause-actions">
+          <button id="leave-button" class="btn btn-ghost" type="button">SAIR DA PARTIDA</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script type="module" src="/client/src/main.js"></script>
+  </body>
+</html>

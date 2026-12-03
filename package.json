@@ -1,0 +1,15 @@
+{
+  "name": "neon-breach",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NEON BREACH - a 3D multiplayer FPS in the browser",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node server/index.js"
+  },
+  "dependencies": {
+    "three": "^0.171.0",
+    "ws": "^8.18.0"
+  }
+}
