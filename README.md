@@ -24,7 +24,7 @@ cd fps-3d
 npm install
 ```
 
-O npm baixa as dependências declaradas no projeto e cria a pasta `node_modules) localmente. **Essa pasta não deve ser enviada ao GitHub.**
+O npm baixa as dependências declaradas no projeto e cria localmente a pasta `node_modules`. **Essa pasta não deve ser enviada ao GitHub.**
 
 ## ▶️ Como executar
 
