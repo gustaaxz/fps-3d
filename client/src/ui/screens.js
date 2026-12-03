@@ -18,6 +18,7 @@ export class Screens {
    */
   constructor(handlers) {
     this.handlers = handlers;
+    this.trainingMode = Boolean(handlers.trainingMode);
     const byId = (id) => document.getElementById(id);
 
     this.boot = byId('boot');
@@ -94,6 +95,11 @@ export class Screens {
 
   showMenu() {
     this.menu?.classList.remove('hidden');
+    if (this.trainingMode) {
+      this.setConnection(true, 'treino local · 3 bots');
+      this.setPlayerCount(4);
+      return;
+    }
     this.startHealthPolling();
   }
 

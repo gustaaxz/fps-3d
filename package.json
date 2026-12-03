@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "start": "node server/index.js",
-    "dev": "node server/index.js"
+    "dev": "node server/index.js",
+    "build:pages": "node scripts/build-pages.mjs"
   },
   "dependencies": {
     "three": "^0.171.0",

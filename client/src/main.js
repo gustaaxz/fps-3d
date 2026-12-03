@@ -16,6 +16,7 @@ import { ViewModel } from './player/viewModel.js';
 import { InputManager } from './player/input.js';
 import { PlayerController } from './player/controller.js';
 import { NetClient } from './net/connection.js';
+import { TrainingClient } from './net/training.js';
 import { Sfx } from './audio/sfx.js';
 import { WeaponSystem } from './game/weaponSystem.js';
 import { RemotePlayers } from './game/remotes.js';
@@ -32,6 +33,12 @@ const MUZZLE_FORWARD = 0.52;
 const MUZZLE_RIGHT = 0.2;
 const MUZZLE_DOWN = 0.14;
 const VOLUME_STEP = 0.1;
+const pageParams = new URLSearchParams(location.search);
+const pageServerUrl = pageParams.get('server');
+const TRAINING_MODE = !pageServerUrl && (
+  document.querySelector('meta[name="neon-breach-mode"]')?.content === 'training'
+  || pageParams.get('mode') === 'training'
+);
 
 /* ------------------------------------------------------------- boot pieces */
 
@@ -69,6 +76,7 @@ const screens = new Screens({
   onPlay: startJoin,
   onResume: resumeMatch,
   onLeave: leaveMatch,
+  trainingMode: TRAINING_MODE,
 });
 
 /* ------------------------------------------------------------------- join */
@@ -79,10 +87,10 @@ function startJoin(name) {
   screens.setVolume(sfx.volume);
   screens.setSensitivity(input.sensitivity);
   screens.setPlayEnabled(false);
-  screens.setStatus('ENTRANDO NA ARENA…', false);
+  screens.setStatus(TRAINING_MODE ? 'INICIANDO TREINO LOCAL…' : 'ENTRANDO NA ARENA…', false);
 
   if (!net) {
-    net = new NetClient();
+    net = TRAINING_MODE ? new TrainingClient() : new NetClient(pageServerUrl || undefined);
     wireNetwork(net);
   }
   net.join(name);
@@ -91,6 +99,10 @@ function startJoin(name) {
 
 function wireNetwork(client) {
   client.onStatus((update) => {
+    if (update.local) {
+      screens.setConnection(true, 'treino local · bots ativos');
+      return;
+    }
     if (!update.connected) {
       screens.setPlayEnabled(true);
       screens.setStatus(update.reason ? `SEM CONEXÃO · ${update.reason.toUpperCase()}` : 'SEM CONEXÃO', true);
@@ -124,6 +136,9 @@ function wireNetwork(client) {
 }
 
 function handleWelcome(msg) {
+  // A reconnect delivers a second welcome: drop the previous avatars first so
+  // they do not stack up in the scene.
+  remotes?.clear();
   localId = msg.id;
   localName = msg.name ?? localName;
 
@@ -147,6 +162,7 @@ function handleWelcome(msg) {
 
   hud.resetForMatch();
   hud.setLoadout(weapons.order, weapons.weapon);
+  hud.setScores(match.scores(), localId, match.phase);
   hud.setHealth(health);
   hud.show();
   viewModel.setWeapon(weapons.weapon);
@@ -161,7 +177,12 @@ function handleWelcome(msg) {
 
   state = 'playing';
   input.requestLock();
-  hud.toast(`BEM-VINDO, ${localName.toUpperCase()}`, 2600);
+  // Pointer lock needs a user gesture. If the handshake outlived the browser's
+  // activation window, fall back to the pause card so one click resumes play.
+  window.setTimeout(() => {
+    if (state === 'playing' && !input.locked) pauseMatch();
+  }, 900);
+  hud.toast(msg.local ? 'TREINO LOCAL · BOTS ATIVOS' : `BEM-VINDO, ${localName.toUpperCase()}`, 2600);
 }
 
 function handleJoin(msg) {
@@ -587,7 +608,7 @@ window.addEventListener('beforeunload', () => {
 
 screens.setSensitivity(input.sensitivity);
 screens.setVolume(sfx.volume);
-screens.setConnection(false, 'procurando servidor…');
+screens.setConnection(TRAINING_MODE, TRAINING_MODE ? 'treino local · bots ativos' : 'procurando servidor…');
 
 state = 'menu';
 screens.showMenu();

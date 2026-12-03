@@ -12,6 +12,12 @@ FPS multiplayer em 3D que roda direto no navegador. Entre na arena, escolha seu 
 - Cliente Three.js com movimentação em primeira pessoa, colisão, HUD e efeitos sonoros.
 - Sem etapa de build: os módulos JavaScript são servidos diretamente.
 
+No GitHub Pages, o jogo abre em **treino local com bots**. Para partidas online,
+rode o servidor Node.js em uma hospedagem que aceite WebSocket e informe o
+endereço com `?server=wss://seu-servidor/ws`.
+
+**Jogar:** [NEON BREACH no GitHub Pages](https://gustaaxz.github.io/fps-3d/)
+
 ## Comece a jogar
 
 ### Requisitos
@@ -26,6 +32,8 @@ cd fps-3d
 npm install
 npm start
 ```
+
+Para gerar os arquivos estáticos do GitHub Pages localmente, use `npm run build:pages`.
 
 Abra no navegador o endereço exibido no terminal — normalmente `http://localhost:3000`. Se essa porta estiver ocupada, o servidor tenta a próxima disponível.
 

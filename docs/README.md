@@ -37,6 +37,11 @@ npm start            # http://localhost:3000 (falls back to 3001… if busy)
 Open the printed URL, type a call sign, press **ENTRAR NA ARENA**. A second tab
 is a second player, which is how you test combat locally.
 
+GitHub Pages publishes a static build and starts in local training mode with
+three bots. Pages cannot run the Node.js/WebSocket server; online multiplayer
+requires hosting that server separately and opening the site with
+`?server=wss://your-server.example/ws`.
+
 Useful switches:
 
 ```bash
